@@ -1,0 +1,40 @@
+{
+  "name": "rariroom",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RariRoom —— 聪明山（raricy.com）的线上同步放映厅",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node src/server/main.ts --dev",
+    "build": "prisma generate && next build",
+    "start": "node src/server/main.ts",
+    "test": "node --test \"tests/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:backup": "node --env-file-if-exists=.env tools/backup.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "livekit-client": "^2.25.0",
+    "livekit-server-sdk": "^2.20.1",
+    "next": "15.5.29",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "sharp": "^0.35.5",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@types/ws": "8.18.1",
+    "prisma": "6.19.3",
+    "typescript": "5.9.3"
+  }
+}

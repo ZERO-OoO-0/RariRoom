@@ -1,0 +1,9 @@
+# RariRoom 每天 04:20 备份 SQLite，保留 14 天
+#
+#   sudo cp deploy/rariroom-backup.cron /etc/cron.d/rariroom-backup
+#   sudo chmod 644 /etc/cron.d/rariroom-backup
+#
+# 日志在 /var/log/rariroom/backup.log，备份在 /srv/rariroom/data/backups/。
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+20 4 * * * rariroom cd /srv/rariroom && /usr/bin/node --env-file-if-exists=.env tools/backup.mjs >> /var/log/rariroom/backup.log 2>&1

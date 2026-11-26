@@ -1,0 +1,11 @@
+# 统一用 LF 存储，Windows 检出也不会把 shell 脚本变成 CRLF
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

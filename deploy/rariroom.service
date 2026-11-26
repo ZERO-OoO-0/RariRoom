@@ -1,0 +1,25 @@
+[Unit]
+Description=RariRoom screening room (Next.js + WebSocket)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rariroom
+Group=rariroom
+WorkingDirectory=/srv/rariroom
+EnvironmentFile=/srv/rariroom/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/server/main.ts
+Restart=on-failure
+RestartSec=5
+# 2 核 4G 的小机器：一个放映厅进程够用，留足给 Next 构建与系统
+MemoryMax=1G
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=append:/var/log/rariroom/server.log
+StandardError=append:/var/log/rariroom/server.error.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,105 @@
+// RariRoom 数据模型：账号、放映厅、入场申请、聊天记录、禁言。
+//
+// 座位与播放时间轴是进程内状态，不写数据库；放映厅的播放时间轴以
+// playbackJson 持久化一份，进程重启后仍能从最后一次控制的位置继续。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id
+  username       String
+  avatarUrl      String?
+  sessionVersion Int      @default(1)
+  banned         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  lastLoginAt    DateTime @default(now())
+
+  hostedRooms  Room[]        @relation("RoomHost")
+  joinRequests JoinRequest[]
+  messages     Message[]
+  mutes        RoomMute[]
+
+  @@index([username])
+}
+
+model Room {
+  id            String    @id
+  title         String
+  note          String    @default("")
+  hostId        String
+  sourceKind    String // video | live | screen
+  sourceId      String // BV 号、直播房间号；影院模式为空
+  sourcePage    Int       @default(1)
+  sourceTitle   String    @default("")
+  sourceCover   String    @default("")
+  sourceOwner   String    @default("")
+  sourceDuration Int      @default(0)
+  startAt       DateTime
+  endAt         DateTime
+  status        String    @default("scheduled") // scheduled | live | ended | cancelled
+  needsApproval Boolean   @default(false)
+  capacity      Int       @default(48)
+  seatRows      Int       @default(6)
+  seatCols      Int       @default(8)
+  playbackJson  String    @default("")
+  startedAt     DateTime?
+  endedAt       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  host        User          @relation("RoomHost", fields: [hostId], references: [id], onDelete: Cascade)
+  joinRequests JoinRequest[]
+  messages    Message[]
+  mutes       RoomMute[]
+
+  @@index([status, startAt])
+  @@index([hostId])
+}
+
+model JoinRequest {
+  id        String   @id @default(cuid())
+  roomId    String
+  userId    String
+  status    String   @default("pending") // pending | approved | rejected
+  createdAt DateTime @default(now())
+  decidedAt DateTime?
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([roomId, status])
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  roomId    String
+  userId    String
+  text      String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+  deletedBy String?
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+}
+
+model RoomMute {
+  roomId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+}
