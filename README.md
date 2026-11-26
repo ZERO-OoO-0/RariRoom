@@ -125,8 +125,6 @@ tools/              备份脚本
 - 站内使用说明：`/docs`
 - 实时协议与同步算法：[`docs/protocol.md`](docs/protocol.md)
 - 架构说明：[`docs/architecture.md`](docs/architecture.md)
-- 最初构想：[`构想.md`](构想.md)
-- 路线图与调研结论：[`路线图与实现方案.md`](路线图与实现方案.md)
 
 ## 已知限制
 
